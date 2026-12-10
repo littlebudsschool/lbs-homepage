@@ -1,43 +1,54 @@
-/* Design tokens recovered from the original site. */
+/* Design tokens. School colours, with square colour bands and softly rounded cards. */
 :root {
+  --color-page: #fffdf2;
   --color-cream: #fff8d0;
   --color-pink: #ffcece;
   --color-navy: #212883;
-  --color-red: #e71523;
-  --color-text: #353535;
-  --color-black: #000;
+  --color-navy-dark: #151a5c;
+  /* The brand red, darkened a little so white text on it is easy to read. */
+  --color-red: #d3111e;
+  --color-red-dark: #b00e19;
+  --color-text: #26262b;
+  --color-muted: #4a4a52;
   --color-white: #fff;
-  --color-button: #9ba2ff;
-  --color-cyan: #10c3e1;
-  --color-sky: #6ec1e4;
-  --color-aqua: #00ede4;
-  --color-tick-bg: #5b8def;
+  --color-line: #ead9a0;
   --color-tick: #ffda08;
+  --color-error: #a30d17;
 
   --font-body: var(--font-roboto);
-  --font-alt: var(--font-poppins);
-  --font-nav: Helvetica, Arial, sans-serif;
-  /* The original asked for a font no visitor had, so browsers showed their serif. Kept as the look people know. */
-  --font-masthead: 'Times New Roman', Times, serif;
+  --font-heading: var(--font-poppins);
 
-  /* Two content columns, both centred on the page so every section shares the same edges. */
-  --container: 1140px;
-  --container-narrow: 940px;
-  --gutter: 20px;
+  --container: 1120px;
+  --gutter: 24px;
 
-  --radius-leaf: 100px;
-  --radius-photo: 45px;
-  --radius-map: 35px;
-  --radius-card: 25px;
-  --radius-button: 15px;
-  --radius-pill: 2rem;
+  --text-body: 18px;
+  --text-small: 16px;
+  --text-h1: 44px;
+  --text-h2: 28px;
+  --text-h3: 20px;
+
+  --space-section: 48px;
+
+  --radius-photo: 32px;
+  --radius-card: 18px;
+  --radius-button: 16px;
+  --radius-chip: 14px;
+  --radius-pill: 999px;
+
+  /* Height of the phone-only bar of quick actions fixed to the bottom of the screen. */
+  --quick-bar: 0px;
 }
 
 @media (max-width: 767px) {
   :root {
-    --radius-leaf: 40px;
-    --radius-photo: 30px;
-    --radius-map: 24px;
     --gutter: 16px;
+    --text-body: 17px;
+    --text-small: 15px;
+    --text-h1: 30px;
+    --text-h2: 22px;
+    --text-h3: 18px;
+    --space-section: 28px;
+    --radius-photo: 24px;
+    --quick-bar: 84px;
   }
 }

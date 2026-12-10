@@ -1,5 +1,6 @@
 # Photos and videos for the Media page, in the order they are shown.
-# Set showOnHome: true on a photo to also show it in the home page gallery.
+# Set showOnHome: true on a photo to also show it on the home page. The home page shows the
+# first three photos marked this way, and the first of them is shown largest.
 photos:
   - image: ../../assets/gallery/2024-12-parents-gathering.jpg
     alt: A large gathering of parents and students at a school event
@@ -15,36 +16,31 @@ photos:
     alt: Two students holding a clay Ganesha idol they made
   - image: ../../assets/gallery/2024-09-compounds-chart.jpg
     alt: Student presenting a chart of compounds used in daily life
-  - image: ../../assets/gallery/2024-12-traditional-costumes.jpg
-    alt: Young children dressed in traditional costumes
-  - image: ../../assets/gallery/2024-03-certificate-presentation.jpg
-    alt: Student receiving a certificate from a teacher
   - image: ../../assets/gallery/2024-03-trophy-winners.jpg
     alt: Students holding up their trophies
+    showOnHome: true
+  - image: ../../assets/gallery/2024-12-traditional-costumes.jpg
+    alt: Young children dressed in traditional costumes
+    showOnHome: true
+  - image: ../../assets/gallery/2024-03-certificate-presentation.jpg
+    alt: Student receiving a certificate from a teacher
   - image: ../../assets/gallery/2024-02-science-day-hall-1.jpg
     alt: Students seated in the school hall during a programme
-    showOnHome: true
   - image: ../../assets/gallery/2024-02-science-day-hall-2.jpg
     alt: Students watching a presentation in the school hall
-    showOnHome: true
   - image: ../../assets/gallery/2024-02-science-day-hall-3.jpg
     alt: Students gathered in the school hall
-    showOnHome: true
   - image: ../../assets/gallery/2024-02-science-day-hall-4.jpg
     alt: Students and staff in the school hall during a programme
-    showOnHome: true
   - image: ../../assets/gallery/2024-02-science-day-solar-system.jpg
     alt: Student presenting a solar system model at the science exhibition
     showOnHome: true
   - image: ../../assets/gallery/2024-02-science-day-landscape-model.jpg
     alt: Student with a landscape model at the science exhibition
-    showOnHome: true
   - image: ../../assets/gallery/2024-02-science-day-group-exhibit.jpg
     alt: Three students with their exhibit at the science exhibition
-    showOnHome: true
   - image: ../../assets/gallery/2024-02-science-day-project.jpg
     alt: Student presenting a project at the science exhibition
-    showOnHome: true
 
 videos:
   - title: Independence Day celebrations at Little Buds School

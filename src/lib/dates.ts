@@ -20,3 +20,10 @@ export function isoDay(date: Date): string {
 export function todayIn(timeZone: string, now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
+
+const shortMonthFormat = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+
+/** The two parts of the date badge on an event: "12" and "Dec". */
+export function dateBadge(date: Date): { day: string; month: string } {
+  return { day: day.format(date), month: shortMonthFormat.format(date) };
+}

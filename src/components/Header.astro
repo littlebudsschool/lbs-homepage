@@ -8,32 +8,37 @@ import Icon from './Icon.astro';
 const { pathname } = Astro.url;
 ---
 
-<header class="masthead">
-  <a class="masthead__logo" href={href('/')} aria-label={`${site.name} home`}>
-    <Image src={logo} alt="" width={58} height={66} densities={[1, 2, 3]} loading="eager" />
-  </a>
-  <p class="masthead__name">
-    {site.mastheadLines.map((line) => <span>{line}</span>)}
-  </p>
+<header class="header">
+  <div class="header__inner container">
+    <a class="header__brand" href={href('/')}>
+      <Image src={logo} alt="" width={50} height={56} densities={[1, 2, 3]} loading="eager" />
+      <span class="header__names">
+        <span class="header__name">{site.name}</span>
+        <span class="header__tagline">{site.tagline}</span>
+      </span>
+    </a>
 
-  <nav class="site-nav" aria-label="Main">
-    <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-list" hidden>
-      <Icon name="menu" size={24} class="site-nav__icon-open" />
-      <Icon name="close" size={24} class="site-nav__icon-close" />
-      <span class="sr-only">Menu</span>
+    <!-- The word "Menu" is part of the button: three lines alone mean little to many visitors. -->
+    <button class="header__toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+      <Icon name="menu" size={22} class="header__icon-open" />
+      <Icon name="close" size={22} class="header__icon-close" />
+      Menu
     </button>
-    <ul class="site-nav__list" id="site-nav-list" role="list">
-      {
-        nav.map((item) => (
-          <li>
-            <a href={href(item.path)} aria-current={isCurrent(item.path, pathname) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
+
+    <nav class="header__nav" id="site-nav" aria-label="Main">
+      <ul role="list">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={href(item.path)} aria-current={isCurrent(item.path, pathname) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
 </header>
 
 <script>
@@ -41,117 +46,144 @@ const { pathname } = Astro.url;
 </script>
 
 <style>
-  .masthead {
+  .header {
+    background: var(--color-cream);
+  }
+
+  .header__inner {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
-    padding: 12px var(--gutter) 22px;
-    text-align: center;
+    gap: 12px 28px;
+    padding-block: 14px;
   }
 
-  .masthead__logo {
-    display: block;
+  .header__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-right: auto;
+    text-decoration: none;
   }
 
-  .masthead__logo img {
-    width: 58px;
-    height: 66px;
+  .header__brand img {
+    width: 50px;
+    height: 56px;
     object-fit: contain;
   }
 
-  .masthead__name {
+  .header__names {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+  }
+
+  .header__name {
     color: var(--color-navy);
-    font-family: var(--font-masthead);
-    font-size: 25px;
-    font-weight: 700;
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
     line-height: 1.25;
-    text-transform: uppercase;
   }
 
-  .site-nav {
-    margin-top: 10px;
+  .header__tagline {
+    color: var(--color-muted);
+    font-size: 14px;
   }
 
-  .site-nav__list {
+  .header__nav ul {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 40px;
+    gap: 4px 22px;
   }
 
-  .site-nav__list a {
-    display: block;
-    padding: 6px 0;
-    color: var(--color-navy);
-    font-family: var(--font-nav);
-    font-size: 16px;
+  .header__nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 3px solid transparent;
+    font-size: 17px;
+    font-weight: 500;
     text-decoration: none;
-    transition: color 0.2s;
   }
 
-  .site-nav__list a:hover,
-  .site-nav__list a[aria-current='page'] {
-    color: var(--color-red);
+  .header__nav a:hover,
+  .header__nav a[aria-current='page'] {
+    border-bottom-color: var(--color-red);
   }
 
-  .site-nav__toggle {
+  .header__toggle {
     display: none;
-    margin-inline: auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 56px;
+    min-height: 52px;
     padding: 6px;
-    border: 0;
-    border-radius: 4px;
-    background: rgb(0 0 0 / 6%);
-    color: var(--color-text);
+    border: 2px solid var(--color-navy);
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-navy);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
     cursor: pointer;
   }
 
-  .site-nav__toggle :global(.site-nav__icon-close),
-  .site-nav__toggle[aria-expanded='true'] :global(.site-nav__icon-open) {
+  .header__toggle :global(.header__icon-close),
+  .header__toggle[aria-expanded='true'] :global(.header__icon-open) {
     display: none;
   }
 
-  .site-nav__toggle[aria-expanded='true'] :global(.site-nav__icon-close) {
+  .header__toggle[aria-expanded='true'] :global(.header__icon-close) {
     display: block;
   }
 
   @media (max-width: 767px) {
-    .masthead {
-      gap: 10px;
-      padding-bottom: 14px;
+    .header__inner {
+      padding-block: 12px;
     }
 
-    .masthead__name {
-      gap: 8px;
-      font-size: 20px;
+    .header__brand img {
+      width: 43px;
+      height: 48px;
     }
 
-    .site-nav {
+    .header__name {
+      font-size: 18px;
+    }
+
+    .header__tagline {
+      font-size: 13px;
+    }
+
+    /* The button only appears once the script has run; without it the links stay visible. */
+    .header__toggle:not([hidden]) {
+      display: flex;
+    }
+
+    .header__nav {
       width: 100%;
-      margin-top: 4px;
     }
 
-    /* The toggle only appears once the script has run; without it the links stay visible. */
-    .site-nav__toggle:not([hidden]) {
-      display: block;
-    }
-
-    .site-nav__list {
-      flex-direction: column;
-      gap: 0;
-      margin-top: 8px;
-    }
-
-    .site-nav__toggle:not([hidden])[aria-expanded='false'] + .site-nav__list {
+    .header__toggle:not([hidden])[aria-expanded='false'] + .header__nav {
       display: none;
     }
 
-    .site-nav__list a {
-      padding: 10px 0;
-      border-top: 1px solid rgb(0 0 0 / 8%);
+    .header__nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .header__nav a {
+      min-height: 52px;
+      border-top: 1px solid rgb(33 40 131 / 15%);
+      border-bottom: 0;
+      font-size: 18px;
+    }
+
+    .header__nav a[aria-current='page'] {
+      color: var(--color-red);
     }
   }
 </style>

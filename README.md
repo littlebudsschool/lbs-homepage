@@ -22,8 +22,9 @@ Needs Node 22 or newer.
 | An event                                    | A file in `src/content/events/` (one Markdown file per event)    |
 | Photos and videos                           | `src/content/gallery/gallery.yaml`                               |
 | Phone, email, address, hours, social links  | `src/data/site.ts`                                               |
-| Page text                                   | The page in `src/pages/`, or `src/components/AboutIntro.astro`   |
-| Colours, fonts, corner sizes                | `src/styles/tokens.css`                                          |
+| Page text                                   | The page in `src/pages/`                                         |
+| The Director's words on the home page       | `director` in `src/data/site.ts`                                 |
+| Colours, text sizes, corner sizes           | `src/styles/tokens.css`                                          |
 
 ### Events
 
@@ -31,19 +32,28 @@ Copy an existing file in `src/content/events/` and change the details at the top
 `endDate`, `time`, `location`, `audience` and `image` are optional. Text below the second `---` line is the
 description.
 
-Events move from "Upcoming Events" to "Past Events" by themselves on the day after they end.
+Events move from "Coming up at school" to "Past events" by themselves on the day after they end. The home
+page shows the next upcoming event, or a short note when there is none.
 
 ### Photos and videos
 
 Put the photo in `src/assets/gallery/` and add an entry for it to `gallery.yaml`, with a short description in
-`alt` for people who cannot see the image. Add `showOnHome: true` to show it on the home page as well. The
-build makes the small and large versions of each photo.
+`alt` for people who cannot see the image. The build makes the small and large versions of each photo.
+
+The home page shows the first three photos marked `showOnHome: true`, with the first of them largest. To
+change them, move the mark to other photos.
 
 A video is either a YouTube link (`youtube:`) or a file placed in `public/media/` (`file: media/name.mp4`).
 YouTube is the better choice for anything long, because video files are served as they are.
 
 `npm run check` reports a mistake in any of these files, for example a missing date or a photo that does not
 exist.
+
+## Design
+
+The look follows the "Little Buds School home page, mobile first" design: built for phones first, with large
+text and buttons, plain labels, square colour bands and softly rounded cards. On phones a bar with Call,
+WhatsApp and Directions stays at the bottom of the screen (`src/components/QuickActions.astro`).
 
 ## Contact form
 

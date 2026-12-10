@@ -1,0 +1,63 @@
+---
+/** Short reasons to choose the school, each with a tick. */
+interface Props {
+  items: readonly string[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="reasons" role="list">
+  {
+    items.map((item) => (
+      <li>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="var(--color-navy)" />
+          <path
+            d="M6.5 12.5l3.5 3.5 7.5-8"
+            fill="none"
+            stroke="var(--color-tick)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {item}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .reasons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .reasons li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-chip);
+    background: var(--color-white);
+    font-weight: 500;
+  }
+
+  .reasons svg {
+    flex: none;
+  }
+
+  @media (max-width: 900px) {
+    .reasons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .reasons li {
+      padding: 14px 12px;
+    }
+  }
+</style>

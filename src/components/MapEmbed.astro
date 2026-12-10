@@ -3,28 +3,28 @@ import { site } from '../data/site';
 
 interface Props {
   zoom?: number;
-  height?: number;
 }
 
-const { zoom = 15, height = 225 } = Astro.props;
+const { zoom = 15 } = Astro.props;
 const src = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&t=m&z=${zoom}&output=embed&iwloc=near`;
 ---
 
-<div class="map" style={`--map-height: ${height}px`}>
+<div class="map">
   <iframe {src} title={`Map showing ${site.mapQuery}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"
   ></iframe>
 </div>
 
 <style>
   .map {
+    aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: var(--radius-map);
-    background: #e5e3df;
+    border-radius: var(--radius-card);
+    background: #e6e0bd;
   }
 
   iframe {
     width: 100%;
-    height: var(--map-height);
+    height: 100%;
     border: 0;
   }
 </style>

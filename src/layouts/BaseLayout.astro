@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import QuickActions from '../components/QuickActions.astro';
 import { site } from '../data/site';
 import { href } from '../lib/url';
 
@@ -24,7 +25,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'School',
   name: site.name,
-  alternateName: site.mastheadLines[0],
+  alternateName: site.fullName,
   url: absolute('/'),
   logo: absolute('/icon-192.png'),
   image: absolute('/og-image.jpg'),
@@ -80,55 +81,13 @@ const structuredData = {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="top">
-      <div class="top__strip" aria-hidden="true"></div>
-      <div class="top__panel">
-        <Header />
-        <slot name="hero" />
-      </div>
-    </div>
+    <Header />
 
     <main id="main">
       <slot />
     </main>
 
     <Footer />
+    <QuickActions />
   </body>
 </html>
-
-<style>
-  /* Cream block with a rounded bottom-right corner, and a pink strip down the right edge. */
-  .top {
-    position: relative;
-    background: linear-gradient(180deg, var(--color-cream) 50%, var(--color-pink) 50%);
-  }
-
-  .top__strip {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 5%;
-    border-top-left-radius: 40px;
-    background: var(--color-pink);
-  }
-
-  /* The left padding mirrors the strip so the header is centred on the page. */
-  .top__panel {
-    position: relative;
-    margin-right: 5%;
-    padding-left: 5%;
-    border-bottom-right-radius: var(--radius-leaf);
-    background: var(--color-cream);
-  }
-
-  @media (max-width: 767px) {
-    .top__strip {
-      display: none;
-    }
-
-    .top__panel {
-      margin-right: 0;
-      padding-left: 0;
-      border-radius: 0;
-    }
-  }
-</style>

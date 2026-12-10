@@ -1,207 +1,501 @@
 ---
 import { Image } from 'astro:assets';
-import { getEntry } from 'astro:content';
-import booksAndPencils from '../assets/illustrations/books-and-pencils.png';
-import heroStudent from '../assets/illustrations/hero-student.svg';
-import ideaBook from '../assets/illustrations/idea-book.png';
-import openBook from '../assets/illustrations/open-book.png';
-import schoolBuilding from '../assets/illustrations/school-building.png';
-import AboutIntro from '../components/AboutIntro.astro';
+import { getCollection, getEntry } from 'astro:content';
+import directorPhoto from '../assets/photos/director.jpg';
+import schoolBuilding from '../assets/photos/school-building.jpg';
+import EventSummary from '../components/EventSummary.astro';
+import Icon from '../components/Icon.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
-import ShapedSection from '../components/ShapedSection.astro';
+import ReasonList from '../components/ReasonList.astro';
+import { director, highlights, site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { isoDay, todayIn } from '../lib/dates';
 import { href } from '../lib/url';
 
 const gallery = await getEntry('gallery', 'gallery');
-const homePhotos = (gallery?.data.photos ?? []).filter((photo) => photo.showOnHome);
+// The layout is built for three photos: one large and two small.
+const homePhotos = (gallery?.data.photos ?? []).filter((photo) => photo.showOnHome).slice(0, 3);
+
+const events = await getCollection('events');
+const lastDay = (event: (typeof events)[number]) => isoDay(event.data.endDate ?? event.data.startDate);
+const today = todayIn(site.timeZone);
+const upcoming = events
+  .filter((event) => lastDay(event) >= today)
+  .sort((a, b) => a.data.startDate.getTime() - b.data.startDate.getTime());
+
+const tiles = [
+  { label: 'Events', hint: 'What is coming up, and what has happened', path: '/events/', icon: 'calendar', tone: 'pink' },
+  { label: 'Photos and videos', hint: 'See life at school', path: '/media/', icon: 'image', tone: 'cream' },
+  { label: 'About the school', hint: 'Our story, vision and teachers', path: '/about-us/', icon: 'school', tone: 'cream' },
+  { label: 'Find and contact us', hint: 'Phone, WhatsApp and directions', path: '/contact-us/', icon: 'pin', tone: 'pink' },
+] as const;
 ---
 
 <BaseLayout>
-  <section slot="hero" class="hero container">
-    <Image src={heroStudent} alt="" class="hero__art" loading="eager" />
-
-    <div class="hero__text">
-      <h1>Empowering Minds, Shaping Futures: Where Learning Knows No Bounds</h1>
-      <p class="justify">
-        Welcome to Little Buds, a place where knowledge flourishes, dreams take flight and lifelong friendships are
-        forged. Our commitment to excellence in education is unwavering, as we provide a nurturing environment that
-        fosters intellectual curiosity, creativity, and character development. We believe that innovation knows no
-        boundaries and that every young mind has the potential to soar.
-      </p>
-    </div>
-
-    <div class="hero__icons" aria-hidden="true">
-      <Image src={schoolBuilding} alt="" width={88} densities={[1, 2]} loading="eager" />
-      <Image src={booksAndPencils} alt="" width={88} densities={[1, 2]} loading="eager" />
-      <Image src={ideaBook} alt="" width={88} densities={[1, 2]} loading="eager" />
+  <section class="hero band--cream">
+    <div class="hero__inner container">
+      <Image
+        src={schoolBuilding}
+        alt="The Little Buds School building"
+        class="hero__photo"
+        widths={[440, 692]}
+        sizes="(max-width: 767px) 100vw, 440px"
+        loading="eager"
+      />
+      <div class="hero__text">
+        <h1>Empowering minds, shaping futures</h1>
+        <p class="hero__lead">Teaching children in {site.address.short} since {site.foundingYear}.</p>
+        <div class="hero__actions">
+          <a class="button" href={`tel:${site.phone.tel}`}>
+            <Icon name="phone" size={22} />
+            <span class="hero__call-short">Call the school</span>
+            <span class="hero__call-long">Call {site.phone.display}</span>
+          </a>
+          <a class="button button--outline" href={href('/contact-us/#enquiry')}>Ask about admission</a>
+        </div>
+        <p class="hero__hours">
+          <Icon name="clock" size={26} />
+          <span><strong>Open {site.hours.time}</strong><span class="hero__days">{site.hours.daysLabel}</span></span>
+        </p>
+      </div>
     </div>
   </section>
 
-  <ShapedSection band="fade" tone="pink" shape="leaf-left" inset>
-    <AboutIntro showMore />
-  </ShapedSection>
+  <section class="section container stack" aria-labelledby="looking-heading">
+    <h2 id="looking-heading">What are you looking for?</h2>
+    <ul class="tiles" role="list">
+      {
+        tiles.map((tile) => (
+          <li>
+            <a class:list={['tile', `tile--${tile.tone}`]} href={href(tile.path)}>
+              <Icon name={tile.icon} size={30} class="tile__icon" />
+              <span class="tile__label">{tile.label}</span>
+              <span class="tile__hint">{tile.hint}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="band band--pink" aria-labelledby="coming-up-heading">
+    <div class="coming-up container">
+      <h2 id="coming-up-heading">Coming up at school</h2>
+      <div class="coming-up__event">
+        <ul class="coming-up__list" role="list" data-next-events data-time-zone={site.timeZone} hidden={upcoming.length === 0}>
+          {
+            upcoming.map((event) => (
+              <li class="card" data-event-end={lastDay(event)}>
+                <EventSummary {event} heading="p" />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="card" data-next-events-empty hidden={upcoming.length > 0}>
+          No upcoming events are listed right now. Please call the school for the latest dates.
+        </p>
+      </div>
+      <a class="text-link coming-up__more" href={href('/events/')}>See all events</a>
+    </div>
+  </section>
+
+  <section class="section container stack" aria-labelledby="why-heading">
+    <h2 id="why-heading">Why parents choose Little Buds</h2>
+    <ReasonList items={highlights} />
+  </section>
+
+  <section class="director container" aria-labelledby="director-heading">
+    <Image
+      src={directorPhoto}
+      alt={`${director.name}, ${director.role}`}
+      class="director__photo-large"
+      widths={[300, 600]}
+      sizes="300px"
+    />
+    <div class="director__body">
+      <h2 id="director-heading">A message from our Director</h2>
+      <div class="director__card">
+        <p class="director__who">
+          <Image src={directorPhoto} alt="" class="director__photo-small" width={88} height={88} densities={[1, 2, 3]} />
+          <span>
+            <strong>{director.name}</strong>
+            <span class="muted">{director.role}</span>
+          </span>
+        </p>
+        <blockquote class="director__quote">
+          {director.quotes.map((quote) => <p>“{quote}”</p>)}
+        </blockquote>
+        <a class="button button--outline button--small director__more" href={href('/about-us/#director')}>
+          Read the full message
+        </a>
+      </div>
+    </div>
+  </section>
 
   {
     homePhotos.length > 0 && (
-      <section class="media-teaser">
-        <div class="media-teaser__header container">
-          <h2>Media</h2>
-          <a href={href('/media/')}>See More</a>
-        </div>
-        <div class="media-teaser__row">
-          <Image src={openBook} alt="" class="media-teaser__art media-teaser__art--left" height={260} densities={[1, 2]} />
-          <PhotoGrid photos={homePhotos} ratio="landscape" columns={4} class="media-teaser__grid" />
-          <Image src={openBook} alt="" class="media-teaser__art media-teaser__art--right" height={260} densities={[1, 2]} />
-        </div>
+      <section class="section container stack" aria-labelledby="life-heading">
+        <h2 id="life-heading">Life at school</h2>
+        <PhotoGrid photos={homePhotos} layout="feature" />
+        <a class="text-link life__more" href={href('/media/')}>
+          See all photos and videos
+        </a>
       </section>
     )
   }
 </BaseLayout>
 
+<script>
+  import '../scripts/next-event';
+</script>
+
 <style>
+  /* Hero: words on the left and the school on the right; on phones the photo comes first. */
   .hero {
+    padding-block: 14px 56px;
+  }
+
+  .hero__inner {
     display: grid;
-    grid-template-columns: minmax(0, 340fr) minmax(0, 520fr) 96px;
-    align-items: start;
-    gap: 16px 40px;
-    padding-bottom: 24px;
-  }
-
-  .hero :global(.hero__art) {
-    width: 100%;
-    height: 335px;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .hero h1 {
-    color: var(--color-red);
-    font-size: 20px;
-    font-weight: 400;
-    line-height: 40px;
-  }
-
-  .hero__text p {
-    color: var(--color-black);
-    font-family: var(--font-alt);
-    font-size: 15px;
-    line-height: 2.2rem;
-  }
-
-  /* Three equal tiles, evenly spaced, flush with the right edge of the column. */
-  .hero__icons {
-    display: grid;
-    justify-items: end;
-    gap: 28px;
-  }
-
-  .hero__icons :global(img) {
-    width: 88px;
-    height: 88px;
-    object-fit: contain;
-  }
-
-  .media-teaser {
-    padding-block: 30px;
-  }
-
-  .media-teaser__header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 24px;
-  }
-
-  .media-teaser__header h2 {
-    color: var(--color-red);
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 24px;
-  }
-
-  .media-teaser__header a {
-    color: var(--color-black);
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 24px;
-    text-decoration: none;
-  }
-
-  .media-teaser__header a:hover {
-    color: var(--color-red);
-  }
-
-  /* The gallery sits in the page column, under its heading; the artwork fills the margins either side. */
-  .media-teaser__row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--container) - 2 * var(--gutter))) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-items: center;
+    gap: 32px 48px;
   }
 
-  .media-teaser__row :global(.media-teaser__art) {
-    width: calc(100% - 12px);
-    height: 220px;
+  .hero :global(.hero__photo) {
+    order: 2;
+    width: 100%;
+    height: 400px;
+    border-radius: var(--radius-photo);
     object-fit: cover;
+    object-position: center 100%;
   }
 
-  /* One picture of an open book, split so each half bookends the gallery. */
-  .media-teaser__row :global(.media-teaser__art--left) {
-    object-position: right;
+  .hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 
-  .media-teaser__row :global(.media-teaser__art--right) {
-    justify-self: end;
-    object-position: left;
+  .hero__lead {
+    font-size: 20px;
   }
 
-  @media (max-width: 1340px) {
-    .media-teaser__row {
-      grid-template-columns: 1fr;
-      padding-inline: var(--gutter);
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .hero__call-short {
+    display: none;
+  }
+
+  .hero__hours {
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: var(--radius-button);
+    background: var(--color-white);
+  }
+
+  .hero__hours :global(svg) {
+    flex: none;
+    color: var(--color-navy);
+  }
+
+  .hero__hours strong {
+    font-weight: 500;
+  }
+
+  .hero__days::before {
+    content: ', ';
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    min-height: 104px;
+    padding: 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: box-shadow 0.2s;
+  }
+
+  .tile:hover {
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+  }
+
+  .tile--pink {
+    background: var(--color-pink);
+  }
+
+  .tile--cream {
+    background: var(--color-cream);
+  }
+
+  .tile :global(.tile__icon) {
+    display: none;
+  }
+
+  .tile__label {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .tile__hint {
+    color: var(--color-text);
+    font-size: 16px;
+  }
+
+  /* Heading and link on the left, the next event on the right. */
+  .coming-up {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    grid-template-areas:
+      'title event'
+      'more event';
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    gap: 8px 48px;
+  }
+
+  .coming-up h2 {
+    grid-area: title;
+    align-self: end;
+  }
+
+  .coming-up__event {
+    grid-area: event;
+  }
+
+  .coming-up__more {
+    grid-area: more;
+    align-self: start;
+    justify-self: start;
+  }
+
+  /* Only the next event is shown; the script removes any that have already ended. */
+  .coming-up__list li + li {
+    display: none;
+  }
+
+  .director {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: center;
+    gap: 32px 56px;
+    padding-block: 8px var(--space-section);
+  }
+
+  .director :global(.director__photo-large) {
+    width: 300px;
+    height: 340px;
+    border-radius: var(--radius-photo);
+    object-fit: cover;
+    object-position: center 20%;
+  }
+
+  .director__body,
+  .director__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .director__who {
+    order: 2;
+    line-height: 1.4;
+  }
+
+  .director__who > span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .director__who strong {
+    font-weight: 500;
+  }
+
+  .director :global(.director__photo-small) {
+    display: none;
+  }
+
+  .director__quote {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-size: 20px;
+  }
+
+  .director__more {
+    order: 3;
+    align-self: flex-start;
+  }
+
+  .life__more {
+    align-self: flex-start;
+  }
+
+  @media (max-width: 900px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
     }
 
-    .media-teaser__row :global(.media-teaser__art) {
-      display: none;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    .hero {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    }
-
-    .hero__icons {
-      grid-column: 1 / -1;
-      grid-auto-flow: column;
-      justify-content: center;
-      justify-items: center;
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 767px) {
     .hero {
-      grid-template-columns: 1fr;
-      padding-bottom: 28px;
+      padding-block: 4px 28px;
     }
 
-    .hero :global(.hero__art) {
-      height: auto;
-      max-height: 300px;
-      object-position: center;
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
     }
 
-    .hero h1 {
-      line-height: 1.6;
-      margin-bottom: 8px;
+    .hero :global(.hero__photo) {
+      order: 0;
+      height: 230px;
+      object-position: center 70%;
     }
 
-    .hero__text p {
-      line-height: 1.9;
-      text-align: left;
+    .hero__text {
+      gap: 16px;
     }
 
-    .hero__icons {
+    .hero__lead {
+      font-size: var(--text-body);
+    }
+
+    .hero__actions {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero__call-short {
+      display: inline;
+    }
+
+    .hero__call-long {
       display: none;
+    }
+
+    .hero__hours {
+      align-self: stretch;
+      padding: 14px 16px;
+    }
+
+    .hero__hours > span {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero__days {
+      color: var(--color-muted);
+      font-size: var(--text-small);
+    }
+
+    .hero__days::before {
+      content: none;
+    }
+
+    .tiles {
+      gap: 12px;
+    }
+
+    .tile {
+      gap: 8px;
+      padding: 16px;
+      border-radius: var(--radius-card);
+    }
+
+    .tile :global(.tile__icon) {
+      display: block;
+    }
+
+    .tile__label {
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .tile__hint {
+      display: none;
+    }
+
+    .coming-up {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'title' 'event' 'more';
+      grid-template-rows: auto;
+      gap: 14px;
+    }
+
+    .director {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 0;
+    }
+
+    .director :global(.director__photo-large) {
+      display: none;
+    }
+
+    .director__body {
+      gap: 14px;
+    }
+
+    .director__card {
+      gap: 14px;
+      padding: 18px 16px;
+      border-radius: var(--radius-card);
+      background: var(--color-cream);
+    }
+
+    .director__who {
+      order: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .director__who strong {
+      font-size: 18px;
+    }
+
+    .director :global(.director__photo-small) {
+      display: block;
+      flex: none;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .director__quote {
+      gap: 12px;
+      font-size: var(--text-body);
+    }
+
+    .director__more {
+      align-self: stretch;
     }
   }
 </style>

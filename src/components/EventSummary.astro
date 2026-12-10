@@ -1,0 +1,92 @@
+---
+/** The top of an event: a date badge beside its name, dates, time, place and who it is for. */
+import type { CollectionEntry } from 'astro:content';
+import { dateBadge, formatEventDates, isoDay } from '../lib/dates';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  /** Heading level for the event's name. */
+  heading?: 'h3' | 'p';
+}
+
+const { event, heading: Heading = 'h3' } = Astro.props;
+const { title, startDate, endDate, time, location, audience } = event.data;
+const badge = dateBadge(startDate);
+const timeAndPlace = [time, location].filter(Boolean).join(' · ');
+---
+
+<div class="summary">
+  <!-- The full date is in the text beside it, so the badge is decoration for screen readers. -->
+  <p class="summary__badge" aria-hidden="true">
+    <span class="summary__day">{badge.day}</span>
+    <span>{badge.month}</span>
+  </p>
+  <div class="summary__text">
+    <Heading class="summary__title">{title}</Heading>
+    <p><time datetime={isoDay(startDate)}>{formatEventDates(startDate, endDate)}</time></p>
+    {timeAndPlace && <p>{timeAndPlace}</p>}
+    {audience && <p>{audience}</p>}
+  </div>
+</div>
+
+<style>
+  .summary {
+    display: flex;
+    gap: 16px;
+  }
+
+  .summary__badge {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: 72px;
+    min-height: 72px;
+    padding: 8px 0;
+    border-radius: 12px;
+    background: var(--color-navy);
+    color: var(--color-white);
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .summary__day {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .summary__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .summary__title {
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: calc(var(--text-body) + 1px);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 767px) {
+    .summary {
+      gap: 14px;
+    }
+
+    .summary__badge {
+      width: 64px;
+      min-height: 64px;
+    }
+
+    .summary__day {
+      font-size: 22px;
+    }
+  }
+</style>

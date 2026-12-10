@@ -1,186 +1,191 @@
 ---
-import { nav, site } from '../data/site';
-import { href, isCurrent } from '../lib/url';
+import { site } from '../data/site';
 import Icon from './Icon.astro';
 import MapEmbed from './MapEmbed.astro';
 
-const { pathname } = Astro.url;
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer">
+<footer class="footer band--cream" id="visit">
   <div class="footer__main container">
-    <nav aria-label="Footer">
-      <ul class="footer__nav" role="list">
-        {
-          nav.map((item) => (
-            <li>
-              <a href={href(item.path)} aria-current={isCurrent(item.path, pathname) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-
-    <div class="footer__contact">
-      <ul class="footer__details" role="list">
-        <li>
-          <Icon name="phone" size={14} />
-          <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
-        </li>
-        <li>
-          <Icon name="mail" size={14} />
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-        </li>
-        <li>
-          <Icon name="pin" size={14} />
-          <span>{site.address.short}</span>
-        </li>
-      </ul>
-      <ul class="footer__social" role="list">
-        <li>
-          <a href={site.social.facebook} rel="noopener" style="color: #1877f2">
-            <Icon name="facebook" size={20} /><span class="sr-only">Facebook</span>
-          </a>
-        </li>
-        <li>
-          <a href={site.social.instagram} rel="noopener">
-            <Icon name="instagram" size={20} /><span class="sr-only">Instagram</span>
-          </a>
-        </li>
-        <li>
-          <a href={site.social.youtube} rel="noopener" style="color: #f00">
-            <Icon name="youtube" size={20} /><span class="sr-only">YouTube</span>
-          </a>
-        </li>
-      </ul>
-    </div>
+    <h2 class="footer__title">Visit or contact us</h2>
 
     <div class="footer__map">
-      <MapEmbed zoom={15} height={225} />
+      <MapEmbed zoom={15} />
+    </div>
+
+    <div class="footer__contact">
+      <p class="footer__address">{site.name}, {site.address.short}</p>
+      <ul class="footer__actions" role="list">
+        <li>
+          <a href={`tel:${site.phone.tel}`}>
+            <Icon name="phone" size={22} />
+            <span><span class="footer__desktop">Call </span>{site.phone.display}</span>
+          </a>
+        </li>
+        <li class="footer__desktop">
+          <a href={site.whatsapp} rel="noopener">
+            <Icon name="chat" size={22} />
+            Message us on WhatsApp
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}`}>
+            <Icon name="mail" size={22} />
+            {site.email}
+          </a>
+        </li>
+      </ul>
+      <a class="text-link footer__desktop" href={site.directions} rel="noopener">Get directions in Google Maps</a>
     </div>
   </div>
 
-  <div class="footer__bar">
-    <div class="container footer__bar-inner">
-      <p>© {year} {site.name}. All rights reserved.</p>
-      <p>Designed and developed by <a href={site.credit.url} rel="noopener">{site.credit.label}</a></p>
-    </div>
+  <div class="footer__bar container">
+    <p>© {year} {site.name}. All rights reserved.</p>
+    <ul class="footer__social" role="list">
+      <li>
+        <a href={site.social.facebook} rel="noopener" style="color: #1877f2">
+          <Icon name="facebook" /><span class="sr-only">Facebook</span>
+        </a>
+      </li>
+      <li>
+        <a href={site.social.instagram} rel="noopener">
+          <Icon name="instagram" /><span class="sr-only">Instagram</span>
+        </a>
+      </li>
+      <li>
+        <a href={site.social.youtube} rel="noopener" style="color: #f00">
+          <Icon name="youtube" /><span class="sr-only">YouTube</span>
+        </a>
+      </li>
+    </ul>
+    <p>Designed and developed by <a href={site.credit.url} rel="noopener">{site.credit.label}</a></p>
   </div>
 </footer>
 
 <style>
   .footer {
-    background: var(--color-white);
-    font-family: var(--font-alt);
+    padding-block: var(--space-section) 28px;
   }
 
+  /* Map on the left; heading and contact details stacked on the right. */
   .footer__main {
     display: grid;
-    grid-template-columns: 1fr 1.4fr 1.6fr;
-    align-items: start;
-    gap: 24px 48px;
-    padding-block: 56px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas:
+      'map title'
+      'map contact';
+    grid-template-rows: auto 1fr;
+    gap: 14px 48px;
   }
 
-  /* Lines the first link up with the first row of the contact list. */
-  .footer__nav {
-    margin-top: -4px;
+  .footer__title {
+    grid-area: title;
   }
 
-  .footer__nav a {
-    display: inline-block;
-    padding: 8px 0;
-    color: var(--color-red);
-    font-size: 16px;
-    line-height: 2em;
-    text-decoration: none;
-    transition: color 0.2s;
+  .footer__map {
+    grid-area: map;
   }
 
-  .footer__nav a:hover,
-  .footer__nav a[aria-current='page'] {
-    color: var(--color-navy);
+  .footer__contact {
+    grid-area: contact;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
 
-  .footer__details {
-    color: var(--color-red);
-    font-size: 16px;
-    line-height: 2.5em;
+  .footer__address {
+    font-weight: 500;
   }
 
-  .footer__details li {
+  .footer__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .footer__actions a {
     display: flex;
     align-items: center;
-    gap: 10px;
-  }
-
-  .footer__details a {
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 18px;
+    border-radius: var(--radius-button);
+    background: var(--color-white);
+    font-size: 19px;
+    font-weight: 500;
     text-decoration: none;
     overflow-wrap: anywhere;
   }
 
-  .footer__details a:hover {
+  .footer__actions a:hover {
     text-decoration: underline;
+  }
+
+  .footer__actions :global(svg) {
+    flex: none;
+  }
+
+  .footer__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 32px;
+    color: var(--color-muted);
+    font-size: 15px;
+  }
+
+  .footer__bar a {
+    color: inherit;
   }
 
   .footer__social {
     display: flex;
-    gap: 6px;
-    margin-top: 4px;
-    /* Pull the first round button left so its icon lines up with the list icons above. */
-    margin-left: -7px;
+    gap: 4px;
   }
 
   .footer__social a {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    transition: transform 0.2s;
-  }
-
-  .footer__social a:hover {
-    transform: scale(1.12);
-  }
-
-  .footer__bar {
-    background: var(--color-pink);
-    color: var(--color-black);
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .footer__bar-inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 24px;
-    min-height: 45px;
-    padding-block: 8px;
-  }
-
-  .footer__bar a {
-    text-decoration: none;
-  }
-
-  .footer__bar a:hover {
-    text-decoration: underline;
   }
 
   @media (max-width: 767px) {
-    .footer__main {
-      grid-template-columns: 1fr;
-      padding-block: 36px;
+    .footer {
+      padding-bottom: 20px;
     }
 
-    .footer__bar-inner {
-      justify-content: center;
-      text-align: center;
+    .footer__main {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'title' 'map' 'contact';
+      grid-template-rows: auto;
+    }
+
+    /* On phones WhatsApp and directions are always in the bar at the bottom of the screen. */
+    .footer__desktop {
+      display: none;
+    }
+
+    .footer__actions a {
+      padding-inline: 16px;
+      font-size: 17px;
+    }
+
+    .footer__bar {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .footer__social {
+      margin-left: -10px;
     }
   }
 </style>

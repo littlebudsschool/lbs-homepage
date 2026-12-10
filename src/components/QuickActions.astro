@@ -1,0 +1,69 @@
+---
+/**
+ * The three things most visitors come for, fixed to the bottom of the screen on phones.
+ * On larger screens the same actions are in the page itself, so the bar is hidden.
+ */
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<nav class="quick" aria-label="Quick actions">
+  <a class="quick__action quick__action--call" href={`tel:${site.phone.tel}`}>
+    <Icon name="phone" />
+    Call
+  </a>
+  <a class="quick__action" href={site.whatsapp} rel="noopener">
+    <Icon name="chat" />
+    WhatsApp
+  </a>
+  <a class="quick__action" href={site.directions} rel="noopener">
+    <Icon name="pin" />
+    Directions
+  </a>
+</nav>
+
+<style>
+  .quick {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .quick {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: var(--color-navy);
+    }
+
+    .quick__action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 60px;
+      border-radius: var(--radius-chip);
+      background: var(--color-white);
+      color: var(--color-navy);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.2;
+      text-decoration: none;
+    }
+
+    .quick__action--call {
+      background: var(--color-red);
+      color: var(--color-white);
+    }
+  }
+
+  @media print {
+    .quick {
+      display: none;
+    }
+  }
+</style>

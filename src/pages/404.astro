@@ -1,28 +1,22 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { href } from '../lib/url';
 ---
 
 <BaseLayout title="Page not found" description="This page could not be found on the Little Buds School website.">
-  <section class="not-found container">
-    <h1>Page not found</h1>
-    <p>Sorry, there is nothing at this address. It may have moved or been removed.</p>
-    <p><a class="button" href={href('/')}>Go to the home page</a></p>
+  <PageHead title="Page not found" lead="Sorry, there is nothing at this address. It may have moved or been removed." />
+  <section class="section container not-found">
+    <a class="button" href={href('/')}>Go to the home page</a>
+    <a class="button button--outline" href={href('/contact-us/')}>Contact the school</a>
   </section>
 </BaseLayout>
 
 <style>
   .not-found {
-    display: grid;
-    justify-items: center;
-    gap: 18px;
-    padding-block: 70px 80px;
-    text-align: center;
-  }
-
-  h1 {
-    color: var(--color-navy);
-    font-size: 32px;
-    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 80px;
   }
 </style>

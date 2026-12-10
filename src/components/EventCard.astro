@@ -1,50 +1,22 @@
 ---
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
-import { formatEventDates, isoDay } from '../lib/dates';
-import Icon from './Icon.astro';
+import { isoDay } from '../lib/dates';
+import EventSummary from './EventSummary.astro';
 
 interface Props {
   event: CollectionEntry<'events'>;
 }
 
 const { event } = Astro.props;
-const { title, startDate, endDate, time, location, audience, image, imageAlt } = event.data;
+const { startDate, endDate, image, imageAlt } = event.data;
 const { Content } = await render(event);
 const hasBody = Boolean(event.body?.trim());
 ---
 
-<li class="event" data-event-end={isoDay(endDate ?? startDate)}>
+<li class="event card card--outlined" data-event-end={isoDay(endDate ?? startDate)}>
   <article>
-    <header class="event__header">
-      <h3>{title}</h3>
-      {audience && <p>{audience}</p>}
-    </header>
-
-    <div class="event__meta">
-      <p class="event__date">
-        <time datetime={isoDay(startDate)}>{formatEventDates(startDate, endDate)}</time>
-      </p>
-      {
-        (time || location) && (
-          <ul class="event__details" role="list">
-            {time && (
-              <li>
-                <Icon name="clock" size={16} />
-                <span class="sr-only">Time:</span> {time}
-              </li>
-            )}
-            {location && (
-              <li>
-                <Icon name="pin" size={16} />
-                <span class="sr-only">Place:</span> {location}
-              </li>
-            )}
-          </ul>
-        )
-      }
-    </div>
-
+    <EventSummary {event} />
     {
       (image || hasBody) && (
         <div class="event__body">
@@ -61,63 +33,21 @@ const hasBody = Boolean(event.body?.trim());
 </li>
 
 <style>
-  .event {
-    padding: 14px 18px 18px;
-    border-radius: var(--radius-card);
-    background: var(--color-white);
-    color: var(--color-black);
-  }
-
-  .event__header {
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgb(0 0 0 / 15%);
-  }
-
-  .event__header h3 {
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  .event__meta {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding-block: 14px;
-  }
-
-  .event__date {
-    flex: none;
-    font-weight: 600;
-  }
-
-  .event__details {
-    padding-left: 16px;
-    border-left: 1px solid rgb(0 0 0 / 20%);
-  }
-
-  .event__details li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    line-height: 1.6;
-  }
-
-  .event__details :global(svg) {
-    flex: none;
-    opacity: 0.35;
-  }
-
   .event__body {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-line);
   }
 
   .event__body :global(.event__image) {
     width: auto;
     max-width: min(220px, 100%);
     max-height: 300px;
+    border-radius: 12px;
     object-fit: contain;
   }
 

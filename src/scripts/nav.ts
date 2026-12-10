@@ -1,8 +1,7 @@
-// Mobile menu: the button is hidden in the markup so the links stay usable without JavaScript.
-const toggle = document.querySelector<HTMLButtonElement>('.site-nav__toggle');
-const list = document.getElementById('site-nav-list');
+// Phone menu: the button is hidden in the markup so the links stay usable without JavaScript.
+const toggle = document.querySelector<HTMLButtonElement>('.header__toggle');
 
-if (toggle && list) {
+if (toggle) {
   toggle.hidden = false;
 
   const setOpen = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));

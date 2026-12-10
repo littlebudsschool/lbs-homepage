@@ -1,0 +1,38 @@
+---
+/** The cream band at the top of every page except the home page: the page's name and one plain line about it. */
+interface Props {
+  title: string;
+  lead?: string;
+}
+
+const { title, lead } = Astro.props;
+---
+
+<div class="page-head band--cream">
+  <div class="container">
+    <h1>{title}</h1>
+    {lead && <p>{lead}</p>}
+  </div>
+</div>
+
+<style>
+  .page-head {
+    padding-block: 20px 40px;
+  }
+
+  .page-head p {
+    max-width: 60ch;
+    margin-top: 10px;
+    font-size: 20px;
+  }
+
+  @media (max-width: 767px) {
+    .page-head {
+      padding-block: 8px 24px;
+    }
+
+    .page-head p {
+      font-size: var(--text-body);
+    }
+  }
+</style>

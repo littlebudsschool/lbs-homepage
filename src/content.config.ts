@@ -31,7 +31,7 @@ const gallery = defineCollection({
           z.object({
             image: image(),
             alt: z.string(),
-            /** Also show this photo in the home page gallery. */
+            /** Also show this photo on the home page, which uses the first three marked this way. */
             showOnHome: z.boolean().default(false),
           }),
         )
