@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import doodleSupplies from '../assets/illustrations/doodle-school-supplies.svg';
+import EventCard from '../components/EventCard.astro';
+import ShapedSection from '../components/ShapedSection.astro';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { isoDay, todayIn } from '../lib/dates';
+
+const events = await getCollection('events');
+const lastDay = (event: (typeof events)[number]) => isoDay(event.data.endDate ?? event.data.startDate);
+const byStart = (a: (typeof events)[number], b: (typeof events)[number]) =>
+  a.data.startDate.getTime() - b.data.startDate.getTime();
+
+// Sorted at build time, then re-checked in the browser so an event moves to
+// "Past Events" on the day after it ends even if the site has not been rebuilt.
+const today = todayIn(site.timeZone);
+const upcoming = events.filter((event) => lastDay(event) >= today).sort(byStart);
+const past = events.filter((event) => lastDay(event) < today).sort((a, b) => byStart(b, a));
+---
+
+<BaseLayout
+  title="Events"
+  description="Upcoming and past events at Little Buds School, Indrapalem, Kakinada: competitions, fests, olympiads and celebrations."
+>
+  <ShapedSection band="cream" tone="pink" shape="top-left" inset>
+    <div class="events container container--narrow" data-events-root data-time-zone={site.timeZone}>
+      <h1 class="sr-only">Events</h1>
+
+      <section aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading">Upcoming Events</h2>
+        <ul class="events__list" role="list" data-events="upcoming">
+          {upcoming.map((event) => <EventCard event={event} />)}
+        </ul>
+        <p class="events__empty" data-events-empty hidden={upcoming.length > 0}>
+          There are no upcoming events at the moment. Please check back soon.
+        </p>
+      </section>
+
+      <section aria-labelledby="past-heading" data-events-past-section hidden={past.length === 0}>
+        <h2 id="past-heading">Past Events</h2>
+        <ul class="events__list" role="list" data-events="past">
+          {past.map((event) => <EventCard event={event} />)}
+        </ul>
+      </section>
+
+      <Image src={doodleSupplies} alt="" class="events__doodle" loading="lazy" />
+    </div>
+  </ShapedSection>
+</BaseLayout>
+
+<script>
+  import '../scripts/events';
+</script>
+
+<style>
+  .events {
+    padding-block: 20px 30px;
+    color: var(--color-black);
+  }
+
+  .events h2 {
+    padding-block: 15px;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .events section + section {
+    margin-top: 20px;
+  }
+
+  .events__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+  }
+
+  .events__empty {
+    padding: 18px 22px;
+    border-radius: var(--radius-card);
+    background: var(--color-white);
+  }
+
+  .events :global(.events__doodle) {
+    width: auto;
+    height: 140px;
+    margin: 20px 0 0 auto;
+  }
+
+  @media (max-width: 767px) {
+    .events__list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

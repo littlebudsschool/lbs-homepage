@@ -1,43 +1,62 @@
-# Astro Starter Kit: Minimal
+# Little Buds School homepage
 
-```sh
-npm create astro@latest -- --template minimal
-```
+The website for Little Buds School, Indrapalem, Kakinada (littlebudsschool.in). A static site built with
+[Astro](https://astro.build) and TypeScript.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Working on it
 
-## 🚀 Project Structure
+Needs Node 22 or newer.
 
-Inside of your Astro project, you'll see the following folders and files:
+| Command           | What it does                                            |
+| ----------------- | ------------------------------------------------------- |
+| `npm install`     | Install dependencies                                    |
+| `npm run dev`     | Start a local server at `http://localhost:4321`         |
+| `npm run check`   | Type-check the project and validate the content files   |
+| `npm run build`   | Build the site into `dist/`                             |
+| `npm run preview` | Serve the built site locally                            |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Changing the content
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+| To change                                   | Edit                                                             |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| An event                                    | A file in `src/content/events/` (one Markdown file per event)    |
+| Photos and videos                           | `src/content/gallery/gallery.yaml`                               |
+| Phone, email, address, hours, social links  | `src/data/site.ts`                                               |
+| Page text                                   | The page in `src/pages/`, or `src/components/AboutIntro.astro`   |
+| Colours, fonts, corner sizes                | `src/styles/tokens.css`                                          |
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+### Events
 
-Any static assets, like images, can be placed in the `public/` directory.
+Copy an existing file in `src/content/events/` and change the details at the top. `startDate` is required;
+`endDate`, `time`, `location`, `audience` and `image` are optional. Text below the second `---` line is the
+description.
 
-## 🧞 Commands
+Events move from "Upcoming Events" to "Past Events" by themselves on the day after they end.
 
-All commands are run from the root of the project, from a terminal:
+### Photos and videos
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Put the photo in `src/assets/gallery/` and add an entry for it to `gallery.yaml`, with a short description in
+`alt` for people who cannot see the image. Add `showOnHome: true` to show it on the home page as well. The
+build makes the small and large versions of each photo.
 
-## 👀 Want to learn more?
+A video is either a YouTube link (`youtube:`) or a file placed in `public/media/` (`file: media/name.mp4`).
+YouTube is the better choice for anything long, because video files are served as they are.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+`npm run check` reports a mistake in any of these files, for example a missing date or a photo that does not
+exist.
+
+## Contact form
+
+The form posts to [Web3Forms](https://web3forms.com), which emails each message to the school. It needs an
+access key, set as `PUBLIC_WEB3FORMS_KEY` (a repository variable for deployments, or a line in a local `.env`
+file). The key is public by design. Without a key, submitting the form opens the visitor's email app with the
+message filled in.
+
+## Deployment
+
+Every push to `main` is built and published to GitHub Pages by `.github/workflows/deploy.yml`. The workflow
+passes the address Pages serves the site from to the build, so the same code works under
+`https://littlebudsschool.github.io/lbs-homepage/` and at the root of the school's own domain.
+
+Copies served from anywhere other than `littlebudsschool.in` are marked `noindex` so they stay out of search
+results.

@@ -1,0 +1,43 @@
+/* Design tokens recovered from the original site. */
+:root {
+  --color-cream: #fff8d0;
+  --color-pink: #ffcece;
+  --color-navy: #212883;
+  --color-red: #e71523;
+  --color-text: #353535;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-button: #9ba2ff;
+  --color-cyan: #10c3e1;
+  --color-sky: #6ec1e4;
+  --color-aqua: #00ede4;
+  --color-tick-bg: #5b8def;
+  --color-tick: #ffda08;
+
+  --font-body: var(--font-roboto);
+  --font-alt: var(--font-poppins);
+  --font-nav: Helvetica, Arial, sans-serif;
+  /* The original asked for a font no visitor had, so browsers showed their serif. Kept as the look people know. */
+  --font-masthead: 'Times New Roman', Times, serif;
+
+  /* Two content columns, both centred on the page so every section shares the same edges. */
+  --container: 1140px;
+  --container-narrow: 940px;
+  --gutter: 20px;
+
+  --radius-leaf: 100px;
+  --radius-photo: 45px;
+  --radius-map: 35px;
+  --radius-card: 25px;
+  --radius-button: 15px;
+  --radius-pill: 2rem;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --radius-leaf: 40px;
+    --radius-photo: 30px;
+    --radius-map: 24px;
+    --gutter: 16px;
+  }
+}

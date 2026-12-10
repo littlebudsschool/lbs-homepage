@@ -1,0 +1,139 @@
+---
+import { getEntry } from 'astro:content';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/url';
+import { youtubeId } from '../lib/youtube';
+
+const gallery = await getEntry('gallery', 'gallery');
+const photos = gallery?.data.photos ?? [];
+const videos = gallery?.data.videos ?? [];
+
+const youtubeVideos = videos.flatMap((video) => {
+  const id = video.youtube ? youtubeId(video.youtube) : undefined;
+  return id ? [{ id, title: video.title }] : [];
+});
+const fileVideos = videos.flatMap((video) => (video.file ? [{ src: href(video.file), title: video.title }] : []));
+---
+
+<BaseLayout
+  title="Media"
+  description="Photos and videos from Little Buds School, Indrapalem, Kakinada: exhibitions, competitions, celebrations and everyday school life."
+>
+  <h1 class="sr-only">Media</h1>
+
+  <section class="photos" aria-labelledby="photos-heading">
+    <div class="container">
+      <h2 id="photos-heading">Photos</h2>
+      <PhotoGrid {photos} ratio="square" columns={5} />
+    </div>
+  </section>
+
+  {
+    youtubeVideos.length > 0 && (
+      <section class="videos container" aria-labelledby="youtube-heading">
+        <h2 id="youtube-heading" class="videos__heading videos__heading--youtube">
+          YouTube
+        </h2>
+        <ul class:list={['videos__youtube', { 'videos__youtube--single': youtubeVideos.length === 1 }]} role="list">
+          {youtubeVideos.map((video) => (
+            <li>
+              <YouTubeEmbed id={video.id} title={video.title} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    fileVideos.length > 0 && (
+      <section class="videos container" aria-labelledby="videos-heading">
+        <h2 id="videos-heading" class="videos__heading videos__heading--files">
+          Videos
+        </h2>
+        <ul class="videos__files" role="list">
+          {fileVideos.map((video) => (
+            <li>
+              <video controls preload="metadata" playsinline controlslist="nodownload" aria-label={video.title}>
+                <source src={`${video.src}#t=0.1`} type="video/mp4" />
+              </video>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .photos {
+    padding-block: 10px 30px;
+    background: var(--color-cream);
+  }
+
+  /* All three headings share the left edge of the content beneath them. */
+  .photos h2,
+  .videos__heading {
+    padding-block: 10px 18px;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .photos h2 {
+    color: var(--color-cyan);
+  }
+
+  .videos {
+    padding-block: 10px;
+  }
+
+  .videos:last-of-type {
+    padding-bottom: 40px;
+  }
+
+  .videos__heading--youtube {
+    color: var(--color-sky);
+  }
+
+  .videos__heading--files {
+    color: var(--color-aqua);
+  }
+
+  .videos__youtube {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .videos__youtube--single {
+    grid-template-columns: 1fr;
+  }
+
+  .videos__files {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .videos__files video {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    background: var(--color-black);
+    object-fit: contain;
+  }
+
+  @media (max-width: 1024px) {
+    .videos__files {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .videos__youtube {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  zoom?: number;
+  height?: number;
+}
+
+const { zoom = 15, height = 225 } = Astro.props;
+const src = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&t=m&z=${zoom}&output=embed&iwloc=near`;
+---
+
+<div class="map" style={`--map-height: ${height}px`}>
+  <iframe {src} title={`Map showing ${site.mapQuery}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+</div>
+
+<style>
+  .map {
+    overflow: hidden;
+    border-radius: var(--radius-map);
+    background: #e5e3df;
+  }
+
+  iframe {
+    width: 100%;
+    height: var(--map-height);
+    border: 0;
+  }
+</style>

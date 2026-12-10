@@ -1,0 +1,84 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<div class="youtube">
+  <a
+    class="youtube__link"
+    href={`https://www.youtube.com/watch?v=${id}`}
+    data-youtube-id={id}
+    data-youtube-title={title}
+    rel="noopener"
+  >
+    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
+    <span class="youtube__play"><Icon name="play" size={40} /></span>
+    <span class="sr-only">Play video: {title}</span>
+  </a>
+</div>
+
+<script>
+  // Load the YouTube player only when someone presses play.
+  document.querySelectorAll<HTMLAnchorElement>('[data-youtube-id]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtubeId}?autoplay=1&rel=0`;
+      iframe.title = link.dataset.youtubeTitle ?? 'YouTube video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  .youtube {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-black);
+  }
+
+  .youtube__link,
+  .youtube :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .youtube__link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: opacity 0.2s;
+  }
+
+  .youtube__link:hover img {
+    opacity: 1;
+  }
+
+  .youtube__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 54px;
+    border-radius: 14px;
+    background: #f00;
+    color: var(--color-white);
+    transform: translate(-50%, -50%);
+  }
+</style>

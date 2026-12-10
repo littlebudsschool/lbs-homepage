@@ -9,10 +9,17 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "photoswipe": "^5.4.4"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
 }

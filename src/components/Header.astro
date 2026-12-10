@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { nav, site } from '../data/site';
+import { href, isCurrent } from '../lib/url';
+import Icon from './Icon.astro';
+
+const { pathname } = Astro.url;
+---
+
+<header class="masthead">
+  <a class="masthead__logo" href={href('/')} aria-label={`${site.name} home`}>
+    <Image src={logo} alt="" width={58} height={66} densities={[1, 2, 3]} loading="eager" />
+  </a>
+  <p class="masthead__name">
+    {site.mastheadLines.map((line) => <span>{line}</span>)}
+  </p>
+
+  <nav class="site-nav" aria-label="Main">
+    <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-list" hidden>
+      <Icon name="menu" size={24} class="site-nav__icon-open" />
+      <Icon name="close" size={24} class="site-nav__icon-close" />
+      <span class="sr-only">Menu</span>
+    </button>
+    <ul class="site-nav__list" id="site-nav-list" role="list">
+      {
+        nav.map((item) => (
+          <li>
+            <a href={href(item.path)} aria-current={isCurrent(item.path, pathname) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  import '../scripts/nav';
+</script>
+
+<style>
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 12px var(--gutter) 22px;
+    text-align: center;
+  }
+
+  .masthead__logo {
+    display: block;
+  }
+
+  .masthead__logo img {
+    width: 58px;
+    height: 66px;
+    object-fit: contain;
+  }
+
+  .masthead__name {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--color-navy);
+    font-family: var(--font-masthead);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .site-nav {
+    margin-top: 10px;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 40px;
+  }
+
+  .site-nav__list a {
+    display: block;
+    padding: 6px 0;
+    color: var(--color-navy);
+    font-family: var(--font-nav);
+    font-size: 16px;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .site-nav__list a:hover,
+  .site-nav__list a[aria-current='page'] {
+    color: var(--color-red);
+  }
+
+  .site-nav__toggle {
+    display: none;
+    margin-inline: auto;
+    padding: 6px;
+    border: 0;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 6%);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .site-nav__toggle :global(.site-nav__icon-close),
+  .site-nav__toggle[aria-expanded='true'] :global(.site-nav__icon-open) {
+    display: none;
+  }
+
+  .site-nav__toggle[aria-expanded='true'] :global(.site-nav__icon-close) {
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    .masthead {
+      gap: 10px;
+      padding-bottom: 14px;
+    }
+
+    .masthead__name {
+      gap: 8px;
+      font-size: 20px;
+    }
+
+    .site-nav {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    /* The toggle only appears once the script has run; without it the links stay visible. */
+    .site-nav__toggle:not([hidden]) {
+      display: block;
+    }
+
+    .site-nav__list {
+      flex-direction: column;
+      gap: 0;
+      margin-top: 8px;
+    }
+
+    .site-nav__toggle:not([hidden])[aria-expanded='false'] + .site-nav__list {
+      display: none;
+    }
+
+    .site-nav__list a {
+      padding: 10px 0;
+      border-top: 1px solid rgb(0 0 0 / 8%);
+    }
+  }
+</style>

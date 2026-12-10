@@ -1,0 +1,92 @@
+---
+/**
+ * The site's signature layout: a coloured panel with one or more large rounded
+ * corners, sitting on a contrasting full-width band.
+ */
+interface Props {
+  /** Colour of the full-width strip behind the panel. */
+  band?: 'white' | 'cream' | 'pink' | 'fade';
+  /** Colour of the panel itself. */
+  tone?: 'pink' | 'cream' | 'white';
+  /** Which corners of the panel are rounded. */
+  shape?: 'leaf-left' | 'top-left' | 'top-left-bottom-right' | 'pill' | 'bottom-right' | 'none';
+  /** Pull the panel in from the left edge so the band shows beside it. */
+  inset?: boolean;
+  class?: string;
+}
+
+const { band = 'white', tone = 'pink', shape = 'none', inset = false, class: className } = Astro.props;
+---
+
+<section class:list={['band', `band--${band}`]}>
+  <div class:list={['panel', `panel--${tone}`, `shape--${shape}`, { 'panel--inset': inset }, className]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .band--white {
+    background: var(--color-white);
+  }
+
+  .band--cream {
+    background: var(--color-cream);
+  }
+
+  .band--pink {
+    background: var(--color-pink);
+  }
+
+  .band--fade {
+    background: linear-gradient(180deg, var(--color-cream) 0%, var(--color-white) 100%);
+  }
+
+  .panel {
+    position: relative;
+  }
+
+  .panel--pink {
+    background: var(--color-pink);
+  }
+
+  .panel--cream {
+    background: var(--color-cream);
+  }
+
+  .panel--white {
+    background: var(--color-white);
+  }
+
+  /* Equal padding on the other side keeps the panel's content centred on the page, not on the panel. */
+  .panel--inset {
+    margin-left: 7%;
+    padding-right: 7%;
+  }
+
+  .shape--leaf-left {
+    border-radius: var(--radius-leaf) 0 var(--radius-leaf) var(--radius-leaf);
+  }
+
+  .shape--top-left {
+    border-top-left-radius: var(--radius-leaf);
+  }
+
+  .shape--top-left-bottom-right {
+    border-radius: var(--radius-leaf) 0 calc(var(--radius-leaf) * 0.6) 0;
+  }
+
+  .shape--pill {
+    border-radius: var(--radius-leaf);
+  }
+
+  .shape--bottom-right {
+    border-bottom-right-radius: var(--radius-leaf);
+  }
+
+  @media (max-width: 767px) {
+    .panel--inset {
+      margin-left: 0;
+      padding-right: 0;
+    }
+  }
+</style>

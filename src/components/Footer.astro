@@ -1,0 +1,186 @@
+---
+import { nav, site } from '../data/site';
+import { href, isCurrent } from '../lib/url';
+import Icon from './Icon.astro';
+import MapEmbed from './MapEmbed.astro';
+
+const { pathname } = Astro.url;
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer__main container">
+    <nav aria-label="Footer">
+      <ul class="footer__nav" role="list">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={href(item.path)} aria-current={isCurrent(item.path, pathname) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="footer__contact">
+      <ul class="footer__details" role="list">
+        <li>
+          <Icon name="phone" size={14} />
+          <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
+        </li>
+        <li>
+          <Icon name="mail" size={14} />
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+        <li>
+          <Icon name="pin" size={14} />
+          <span>{site.address.short}</span>
+        </li>
+      </ul>
+      <ul class="footer__social" role="list">
+        <li>
+          <a href={site.social.facebook} rel="noopener" style="color: #1877f2">
+            <Icon name="facebook" size={20} /><span class="sr-only">Facebook</span>
+          </a>
+        </li>
+        <li>
+          <a href={site.social.instagram} rel="noopener">
+            <Icon name="instagram" size={20} /><span class="sr-only">Instagram</span>
+          </a>
+        </li>
+        <li>
+          <a href={site.social.youtube} rel="noopener" style="color: #f00">
+            <Icon name="youtube" size={20} /><span class="sr-only">YouTube</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="footer__map">
+      <MapEmbed zoom={15} height={225} />
+    </div>
+  </div>
+
+  <div class="footer__bar">
+    <div class="container footer__bar-inner">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <p>Designed and developed by <a href={site.credit.url} rel="noopener">{site.credit.label}</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--color-white);
+    font-family: var(--font-alt);
+  }
+
+  .footer__main {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1.6fr;
+    align-items: start;
+    gap: 24px 48px;
+    padding-block: 56px;
+  }
+
+  /* Lines the first link up with the first row of the contact list. */
+  .footer__nav {
+    margin-top: -4px;
+  }
+
+  .footer__nav a {
+    display: inline-block;
+    padding: 8px 0;
+    color: var(--color-red);
+    font-size: 16px;
+    line-height: 2em;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer__nav a:hover,
+  .footer__nav a[aria-current='page'] {
+    color: var(--color-navy);
+  }
+
+  .footer__details {
+    color: var(--color-red);
+    font-size: 16px;
+    line-height: 2.5em;
+  }
+
+  .footer__details li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer__details a {
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .footer__details a:hover {
+    text-decoration: underline;
+  }
+
+  .footer__social {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+    /* Pull the first round button left so its icon lines up with the list icons above. */
+    margin-left: -7px;
+  }
+
+  .footer__social a {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+
+  .footer__social a:hover {
+    transform: scale(1.12);
+  }
+
+  .footer__bar {
+    background: var(--color-pink);
+    color: var(--color-black);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .footer__bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+    min-height: 45px;
+    padding-block: 8px;
+  }
+
+  .footer__bar a {
+    text-decoration: none;
+  }
+
+  .footer__bar a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .footer__main {
+      grid-template-columns: 1fr;
+      padding-block: 36px;
+    }
+
+    .footer__bar-inner {
+      justify-content: center;
+      text-align: center;
+    }
+  }
+</style>

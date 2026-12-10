@@ -1,0 +1,134 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { site } from '../data/site';
+import { href } from '../lib/url';
+
+interface Props {
+  /** Page name for the browser tab. Leave out on the home page. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.address.short}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const absolute = (path: string) => new URL(href(path), Astro.site).href;
+
+// Preview copies (for example on github.io) must not compete with the real domain in search results.
+const isLiveDomain = Astro.site?.hostname === 'littlebudsschool.in';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'School',
+  name: site.name,
+  alternateName: site.mastheadLines[0],
+  url: absolute('/'),
+  logo: absolute('/icon-192.png'),
+  image: absolute('/og-image.jpg'),
+  foundingDate: String(site.foundingYear),
+  telephone: site.phone.tel,
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Indrapalem',
+    addressLocality: site.address.locality,
+    addressRegion: site.address.region,
+    addressCountry: site.address.country,
+  },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: site.hours.days,
+    opens: site.hours.opens,
+    closes: site.hours.closes,
+  },
+  sameAs: Object.values(site.social),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!isLiveDomain && <meta name="robots" content="noindex" />}
+
+    <link rel="icon" type="image/png" sizes="32x32" href={href('/favicon-32.png')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={href('/icon-192.png')} />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    <meta name="theme-color" content="#fff8d0" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute('/og-image.jpg')} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--font-roboto" preload />
+    <Font cssVariable="--font-poppins" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="top">
+      <div class="top__strip" aria-hidden="true"></div>
+      <div class="top__panel">
+        <Header />
+        <slot name="hero" />
+      </div>
+    </div>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>
+
+<style>
+  /* Cream block with a rounded bottom-right corner, and a pink strip down the right edge. */
+  .top {
+    position: relative;
+    background: linear-gradient(180deg, var(--color-cream) 50%, var(--color-pink) 50%);
+  }
+
+  .top__strip {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 5%;
+    border-top-left-radius: 40px;
+    background: var(--color-pink);
+  }
+
+  /* The left padding mirrors the strip so the header is centred on the page. */
+  .top__panel {
+    position: relative;
+    margin-right: 5%;
+    padding-left: 5%;
+    border-bottom-right-radius: var(--radius-leaf);
+    background: var(--color-cream);
+  }
+
+  @media (max-width: 767px) {
+    .top__strip {
+      display: none;
+    }
+
+    .top__panel {
+      margin-right: 0;
+      padding-left: 0;
+      border-radius: 0;
+    }
+  }
+</style>

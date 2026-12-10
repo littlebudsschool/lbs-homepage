@@ -1,0 +1,116 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  photos: { image: ImageMetadata; alt: string }[];
+  /** Crop of each thumbnail. */
+  ratio?: 'square' | 'landscape';
+  columns?: 4 | 5;
+  class?: string;
+}
+
+const { photos, ratio = 'square', columns = 5, class: className } = Astro.props;
+
+const items = await Promise.all(
+  photos.map(async ({ image, alt }) => {
+    const width = Math.min(image.width, 1600);
+    const full = await getImage({ src: image, width, format: 'webp', quality: 80 });
+    return { image, alt, full, width, height: Math.round((width * image.height) / image.width) };
+  }),
+);
+---
+
+<ul class:list={['photo-grid', `photo-grid--${ratio}`, `photo-grid--cols-${columns}`, className]} role="list" data-gallery>
+  {
+    items.map((item) => (
+      <li>
+        <a href={item.full.src} data-pswp-width={item.width} data-pswp-height={item.height} target="_blank" rel="noopener">
+          <Image
+            src={item.image}
+            alt={item.alt}
+            widths={[240, 480, 720]}
+            sizes="(max-width: 767px) 50vw, (max-width: 1024px) 33vw, 280px"
+            quality={70}
+          />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  import '../scripts/lightbox';
+</script>
+
+<style>
+  .photo-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .photo-grid--cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .photo-grid--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .photo-grid a {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: rgb(0 0 0 / 6%);
+  }
+
+  .photo-grid--square a {
+    aspect-ratio: 1;
+  }
+
+  .photo-grid--landscape a {
+    aspect-ratio: 3 / 2;
+  }
+
+  .photo-grid a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 50%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .photo-grid a:hover::after,
+  .photo-grid a:focus-visible::after {
+    opacity: 1;
+  }
+
+  .photo-grid :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Most photos are of people; favour the upper part so faces stay in the crop. */
+    object-position: 50% 15%;
+  }
+
+  @media (max-width: 1024px) {
+    .photo-grid--cols-5 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .photo-grid--cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .photo-grid--cols-5,
+    .photo-grid--cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+</style>

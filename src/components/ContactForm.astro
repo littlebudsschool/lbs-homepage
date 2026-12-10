@@ -1,0 +1,113 @@
+---
+import { site } from '../data/site';
+
+// A Web3Forms access key. It is public by design (it only identifies the inbox).
+// Without one, the form opens the visitor's email app with the message filled in.
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
+---
+
+<form
+  class="contact-form"
+  action={accessKey ? 'https://api.web3forms.com/submit' : `mailto:${site.email}`}
+  method="post"
+  enctype={accessKey ? undefined : 'text/plain'}
+  data-contact-form
+  data-mode={accessKey ? 'service' : 'mailto'}
+  data-email={site.email}
+>
+  {accessKey && <input type="hidden" name="access_key" value={accessKey} />}
+  {accessKey && <input type="hidden" name="subject" value={`New message from the ${site.name} website`} />}
+  {accessKey && <input type="hidden" name="from_name" value={`${site.name} website`} />}
+  <!-- Honeypot: people never see or fill this in; many spam bots do. -->
+  <input class="contact-form__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <label class="sr-only" for="contact-name">Name</label>
+  <input id="contact-name" name="name" type="text" placeholder="Name" autocomplete="name" maxlength="400" required />
+
+  <label class="sr-only" for="contact-email">Email</label>
+  <input id="contact-email" name="email" type="email" placeholder="Email" autocomplete="email" required />
+
+  <label class="sr-only" for="contact-message">Message</label>
+  <textarea id="contact-message" name="message" placeholder="Message" maxlength="2000" required></textarea>
+
+  <div class="contact-form__footer">
+    <p class="contact-form__status" role="status" aria-live="polite" data-contact-status></p>
+    <button type="submit">Submit</button>
+  </div>
+</form>
+
+<script>
+  import '../scripts/contact-form';
+</script>
+
+<style>
+  .contact-form {
+    display: grid;
+    gap: 12px;
+  }
+
+  .contact-form__trap {
+    display: none;
+  }
+
+  input[type='text'],
+  input[type='email'],
+  textarea {
+    width: 100%;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--color-black);
+    border-radius: var(--radius-pill);
+    background: var(--color-pink);
+    color: var(--color-black);
+    font: inherit;
+  }
+
+  textarea {
+    height: 120px;
+    resize: vertical;
+  }
+
+  ::placeholder {
+    color: var(--color-black);
+    opacity: 1;
+  }
+
+  .contact-form__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 6px;
+  }
+
+  .contact-form__status {
+    flex: 1;
+    color: var(--color-black);
+    font-size: 15px;
+  }
+
+  .contact-form__status[data-state='error'] {
+    color: #a30d17;
+  }
+
+  button {
+    flex: none;
+    padding: 0.6rem 3rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-button);
+    color: var(--color-black);
+    font: inherit;
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+
+  button:hover {
+    filter: brightness(0.93);
+  }
+
+  button:disabled {
+    cursor: progress;
+    opacity: 0.6;
+  }
+</style>

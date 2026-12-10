@@ -1,0 +1,232 @@
+---
+import { Image } from 'astro:assets';
+import doodleSupplies from '../assets/illustrations/doodle-school-supplies.svg';
+import doodleStationery from '../assets/illustrations/doodle-stationery.svg';
+import teachingStaff from '../assets/illustrations/teaching-staff.png';
+import director from '../assets/photos/director.jpg';
+import AboutIntro from '../components/AboutIntro.astro';
+import ShapedSection from '../components/ShapedSection.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About Us"
+  description="About Little Buds School, Indrapalem, Kakinada: our story since 1992, the Director's message, our vision and mission, and our teaching staff."
+>
+  <ShapedSection band="fade" tone="pink" shape="leaf-left" inset>
+    <AboutIntro heading="h1" />
+  </ShapedSection>
+
+  <section class="director container container--narrow">
+    <div class="director__intro">
+      <Image
+        src={director}
+        alt="Mr. K. V. R. Murthy, Director of Little Buds School"
+        class="director__photo"
+        widths={[250, 500]}
+        sizes="250px"
+      />
+      <div>
+        <h2>Director's Voice</h2>
+        <p class="justify">
+          Hello Little Buds parents and students, As the director of Little Buds School, I am delighted to welcome you
+          to our website. At Little Buds, we believe that every child is a unique and precious individual, and we are
+          committed to providing them with a safe and nurturing environment in which they can learn and grow. Our
+          curriculum is designed to be both challenging and engaging, and we focus on developing the whole child, both
+          academically and socially.
+        </p>
+      </div>
+    </div>
+    <div class="director__rest justify">
+      <p>
+        We believe that every child has the potential to succeed, and we work hard to create an environment where all
+        children feel valued and respected. I am proud of our dedicated and experienced staff, who are passionate about
+        teaching and helping children learn. They are committed to creating a positive and supportive learning
+        environment for all of our students.
+      </p>
+      <p>
+        We are also grateful for the support of our parent community. We believe that parents are our partners in
+        education, and we encourage you to be involved in your child's education. We have many opportunities for parents
+        to get involved, and we welcome your participation. Thank you for choosing Little Buds School for your child's
+        education. We are committed to providing your child with the best possible start in life.
+      </p>
+      <p class="director__sign">
+        Sincerely,<br />
+        Mr. K. V. R. Murthy,<br />
+        Director, Little Buds School
+      </p>
+    </div>
+  </section>
+
+  <ShapedSection band="white" tone="pink" shape="pill">
+    <div class="statements">
+      <div class="container container--narrow has-doodles">
+        <Image src={doodleSupplies} alt="" class="doodle doodle--top-right" loading="lazy" />
+        <Image src={doodleStationery} alt="" class="doodle doodle--bottom-left" loading="lazy" />
+
+        <h2>Little Buds School Vision Statement</h2>
+        <div class="prose justify">
+          <p>
+            Little Buds School envisions a world where all children have the opportunity to reach their full potential.
+            We believe that every child is unique and special, and we are committed to providing them with a safe and
+            nurturing environment where they can learn and grow. We believe that all children deserve a high-quality
+            education, regardless of their background or circumstances. We are committed to providing our students with
+            a rigorous and engaging curriculum that will prepare them for success in school and in life. We also believe
+            that it is important to develop the whole child, not just their academic skills. We offer a variety of
+            extracurricular activities and programs that help our students develop their social, emotional, and physical
+            skills. At Little Buds School, we are committed to creating a community where all students feel valued and
+            respected. We believe that diversity is a strength, and we strive to create a welcoming and inclusive
+            environment for all. We are proud to be a part of the Little Buds School community, and we are excited to
+            help our students reach their full potential.
+          </p>
+        </div>
+
+        <h2>Little Buds School Mission Statement</h2>
+        <div class="prose justify">
+          <p>
+            Little Buds School is committed to providing a high-quality education to all students in a safe and
+            nurturing environment. We believe that all children have the potential to succeed, and we are dedicated to
+            helping them reach their full potential.
+          </p>
+          <p>
+            We focus on developing the whole child, both academically and socially. Our curriculum is designed to be
+            challenging and engaging, and we offer a variety of extracurricular activities and programs to help our
+            students develop their talents and interests. We are committed to creating a community where all students
+            feel valued and respected. We believe that diversity is a strength, and we strive to create a welcoming and
+            inclusive environment for all.
+          </p>
+          <p>
+            We are proud to be a part of the Little Buds School community, and we are committed to helping our students
+            succeed.
+          </p>
+        </div>
+      </div>
+    </div>
+  </ShapedSection>
+
+  <section class="staff container container--narrow">
+    <Image src={teachingStaff} alt="Teachers working with children in classrooms" class="staff__image" width={415} densities={[1, 2]} />
+    <div>
+      <h2>Our Teaching Staff</h2>
+      <div class="prose justify">
+        <p>
+          Our teaching staff at Little Buds School is made up of highly qualified and experienced educators who are
+          passionate about teaching and helping children learn. They are committed to creating a positive and supportive
+          learning environment for all of our students. Our teachers use a variety of teaching methods and strategies to
+          meet the needs of all learners. They are also skilled at differentiating instruction and providing extra
+          support to students who need it. Our teachers are also involved in a variety of professional development
+          activities to stay up-to-date on the latest research and best practices in education. They are also active
+          members of the school community and are always looking for ways to improve the learning experience for all of
+          our students. We are grateful for the dedication and commitment of our teaching staff. They are truly the
+          heart and soul of Little Buds School.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .director,
+  .staff {
+    padding-block: 24px 34px;
+    color: var(--color-black);
+  }
+
+  .director {
+    line-height: 30px;
+  }
+
+  .director__intro {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: start;
+    gap: 48px;
+  }
+
+  .director :global(.director__photo) {
+    width: 250px;
+    height: 300px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .director h2,
+  .staff h2 {
+    margin-bottom: 20px;
+    color: var(--color-red);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 40px;
+  }
+
+  .director__rest {
+    margin-top: 10px;
+  }
+
+  .director__sign {
+    text-align: left;
+  }
+
+  .statements {
+    padding-block: 34px 56px;
+  }
+
+  .statements h2 {
+    margin-bottom: 20px;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .statements .prose {
+    line-height: 32px;
+  }
+
+  .statements .prose + h2 {
+    margin-top: 36px;
+  }
+
+  .statements .prose p + p {
+    margin-top: 0;
+  }
+
+  .staff {
+    display: grid;
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    align-items: start;
+    gap: 48px;
+  }
+
+  .staff .prose {
+    line-height: 32px;
+  }
+
+  @media (max-width: 767px) {
+    .director__intro {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .director :global(.director__photo) {
+      margin-inline: auto;
+    }
+
+    .director h2,
+    .staff h2,
+    .statements h2 {
+      font-size: 26px;
+      line-height: 1.25;
+    }
+
+    .staff {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .staff :global(.staff__image) {
+      max-width: 300px;
+      margin-inline: auto;
+    }
+  }
+</style>
